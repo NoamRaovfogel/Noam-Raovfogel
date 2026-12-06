@@ -1,79 +1,97 @@
-package com.NoamRaovfogel.noamfirstapp;
 
-import static android.view.View.INVISIBLE;
-import static android.view.View.VISIBLE;
+package com.NoamRaovfogel.noamfirstapp;
 
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
-import android.widget.CompoundButton;
-import android.widget.SeekBar;
-import android.widget.Switch;
-import android.widget.Toast;
+import android.widget.EditText;
+import android.widget.TextView;
 
-import androidx.activity.EdgeToEdge;
-import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 
-public class MainActivity extends AppCompatActivity implements View.OnClickListener, CompoundButton.OnCheckedChangeListener, SeekBar.OnSeekBarChangeListener {
-    Switch swNoam;
-    SeekBar skNoam;
-    Button btnIsrael;
+public class MainActivity extends AppCompatActivity implements View.OnClickListener {
+
+    Button btnNewGame;
+    Button btnCheck;
+    EditText etGuess;
+    TextView tvCounter;
+    TextView tvMessage;
+
+    int secretnumber;
+    int counter = 0;
+    boolean gameover = false;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
-        });
 
+        btnCheck = findViewById(R.id.btnCheck);
+        btnCheck.setOnClickListener(this);
 
-btnIsrael = findViewById(R.id.btnIsrael);
-btnIsrael.setOnClickListener(this);
+        btnNewGame = findViewById(R.id.btnNewGame);
+        btnNewGame.setOnClickListener(this);
 
-swNoam = findViewById(R.id.swNoam);
-      swNoam.setOnCheckedChangeListener(this);
+        etGuess = findViewById(R.id.etGuess);
+        tvMessage = findViewById(R.id.tvMessage);
+        tvCounter = findViewById(R.id.tvCounter);
 
-      skNoam = findViewById(R.id.skNoam);
-        skNoam.setOnSeekBarChangeListener(this);
-
+        newgame();
     }
 
     @Override
     public void onClick(View view) {
-        Toast.makeText(this, "ברוכים הבאים", Toast.LENGTH_SHORT).show();
-    }
 
-    @Override
-    public void onCheckedChanged(@NonNull CompoundButton compoundButton, boolean b) {
+        if (view == btnCheck) {
 
-        if(b) {
-            btnIsrael.setVisibility(VISIBLE);
-            Toast.makeText(this, "true", Toast.LENGTH_SHORT).show();
+            if (gameover)
+                return;
+
+            String input = etGuess.getText().toString();
+
+            if (input.isEmpty()) {
+                tvMessage.setText("הכנס מספר בבקשה");
+                return;
+            }
+
+            int guess = Integer.parseInt(input);
+
+            if (guess < 1 || guess > 100) {
+                tvMessage.setText("הכנס מספר בין 1 ל-100");
+                return;
+            }
+
+            counter++;
+
+            tvCounter.setText("מספר ניסיונות: " + counter);
+
+            if (guess > secretnumber) {
+                tvMessage.setText("המספר גדול מדי, נסה מספר קטן יותר ⬇️");
+            }
+            else if (guess < secretnumber) {
+                tvMessage.setText("המספר קטן מדי, נסה מספר גדול יותר ⬆️");
+            }
+            else {
+                tvMessage.setText("כל הכבוד! גילית את המספר הנכון ב-"
+                        + counter + " ניסיונות!");
+                gameover = true;
+            }
         }
-        else
-            btnIsrael.setVisibility(INVISIBLE);
-        Toast.makeText(this, "false", Toast.LENGTH_SHORT).show();
+
+        if (view == btnNewGame) {
+            newgame();
         }
-
-    @Override
-    public void onProgressChanged(SeekBar seekBar, int i, boolean b) {
-
     }
 
-    @Override
-    public void onStartTrackingTouch(SeekBar seekBar) {
+    public void newgame() {
 
-    }
+        secretnumber = (int)(Math.random() * 100) + 1;
 
-    @Override
-    public void onStopTrackingTouch(SeekBar seekBar) {
+        counter = 0;
+        gameover = false;
 
+        etGuess.setText("");
+        tvCounter.setText("מספר ניסיונות: 0");
+        tvMessage.setText("בהצלחה! נסה לנחש ");
     }
 }
