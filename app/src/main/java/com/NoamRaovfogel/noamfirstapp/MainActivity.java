@@ -1,5 +1,5 @@
-
 package com.NoamRaovfogel.noamfirstapp;
+
 
 import android.os.Bundle;
 import android.view.View;
@@ -22,41 +22,65 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
     Button btnMinus10;
     Button btnPlus10;
 
+    EditText etMin;
+    EditText etMax;
     ImageView trophy;
 
     int secretnumber;
     int counter = 0;
-    boolean gameover = false;
+    int min;
+    int max;
+
+    boolean gameover = true;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        btnCheck = findViewById(R.id.btnCheck);
-        btnCheck.setOnClickListener(this);
+        initVies();
+        setListeners();
 
+        // בתחילת האפליקציה עדיין אין משחק פעיל
+        etMin.setEnabled(true);
+        etMax.setEnabled(true);
+
+        btnCheck.setEnabled(false);
+        btnMinus10.setEnabled(false);
+        btnPlus10.setEnabled(false);
+    }
+
+    private void initVies() {
+
+        btnCheck = findViewById(R.id.btnCheck);
         btnNewGame = findViewById(R.id.btnNewGame);
-        btnNewGame.setOnClickListener(this);
 
         etGuess = findViewById(R.id.etGuess);
+
         tvMessage = findViewById(R.id.tvMessage);
         tvCounter = findViewById(R.id.tvCounter);
 
         btnMinus10 = findViewById(R.id.btnMinus10);
-        btnMinus10.setOnClickListener(this);
-
         btnPlus10 = findViewById(R.id.btnPlus10);
-        btnPlus10.setOnClickListener(this);
 
         trophy = findViewById(R.id.ivTrophy);
 
-        newgame();
+        etMin = findViewById(R.id.etMin);
+        etMax = findViewById(R.id.etMax);
+    }
+
+    private void setListeners() {
+
+        btnCheck.setOnClickListener(this);
+        btnNewGame.setOnClickListener(this);
+        btnMinus10.setOnClickListener(this);
+        btnPlus10.setOnClickListener(this);
     }
 
     @Override
     public void onClick(View view) {
 
+        // בדיקת ניחוש
         if (view == btnCheck) {
 
             if (gameover)
@@ -69,10 +93,17 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
                 return;
             }
 
-            int guess = Integer.parseInt(input);
+            int guess;
 
-            if (guess < 1 || guess > 100) {
-                tvMessage.setText("הכנס מספר בין 1 ל-100");
+            try {
+                guess = Integer.parseInt(input);
+            } catch (NumberFormatException e) {
+                tvMessage.setText("הכנס מספר תקין");
+                return;
+            }
+
+            if (guess < min || guess > max) {
+                tvMessage.setText("הכנס מספר בין " + min + " ל-" + max);
                 return;
             }
 
@@ -95,6 +126,10 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
                 btnCheck.setEnabled(false);
                 btnMinus10.setEnabled(false);
                 btnPlus10.setEnabled(false);
+
+                // פתיחת שדות הטווח לאחר סיום המשחק
+                etMin.setEnabled(true);
+                etMax.setEnabled(true);
             }
 
             // אם הניחוש שגוי
@@ -102,9 +137,9 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
 
                 int distance = Math.abs(guess - secretnumber);
 
-                String hint = "";
+                String hint;
 
-                if (distance >= 1 && distance <= 5) {
+                if (distance <= 5) {
                     hint = "🔥 רותח";
                 }
                 else if (distance <= 10) {
@@ -137,40 +172,57 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
                     btnCheck.setEnabled(false);
                     btnMinus10.setEnabled(false);
                     btnPlus10.setEnabled(false);
+
+                    // פתיחת שדות הטווח לאחר סיום המשחק
+                    etMin.setEnabled(true);
+                    etMax.setEnabled(true);
                 }
             }
         }
 
+        // התחלת משחק חדש
         if (view == btnNewGame) {
             newgame();
         }
 
-        if (view == btnMinus10) {
+        // הורדת 10
+        if (view == btnMinus10 && !gameover) {
 
             String input = etGuess.getText().toString();
 
             if (!input.isEmpty()) {
 
-                int number = Integer.parseInt(input);
+                try {
+                    int number = Integer.parseInt(input);
 
-                if (number >= 11 && number <= 100) {
-                    number = number - 10;
-                    etGuess.setText(String.valueOf(number));
+                    if (number - 10 >= min) {
+                        number = number - 10;
+                        etGuess.setText(String.valueOf(number));
+                    }
+
+                } catch (NumberFormatException e) {
+                    tvMessage.setText("הכנס מספר תקין");
                 }
             }
         }
 
-        if (view == btnPlus10) {
+        // הוספת 10
+        if (view == btnPlus10 && !gameover) {
 
             String input = etGuess.getText().toString();
 
             if (!input.isEmpty()) {
 
-                int number = Integer.parseInt(input);
+                try {
+                    int number = Integer.parseInt(input);
 
-                if (number >= 1 && number <= 90) {
-                    number = number + 10;
-                    etGuess.setText(String.valueOf(number));
+                    if (number + 10 <= max) {
+                        number = number + 10;
+                        etGuess.setText(String.valueOf(number));
+                    }
+
+                } catch (NumberFormatException e) {
+                    tvMessage.setText("הכנס מספר תקין");
                 }
             }
         }
@@ -178,22 +230,61 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
 
     public void newgame() {
 
-        secretnumber = (int)(Math.random() * 100) + 1;
+        String minInput = etMin.getText().toString().trim();
+        String maxInput = etMax.getText().toString().trim();
 
+        // בדיקה שהמשתמש הכניס את שני המספרים
+        if (minInput.isEmpty() || maxInput.isEmpty()) {
+
+            tvMessage.setText("הכנס מספר מינימום ומקסימום");
+            return;
+        }
+
+        try {
+
+            min = Integer.parseInt(minInput);
+            max = Integer.parseInt(maxInput);
+
+        } catch (NumberFormatException e) {
+
+            tvMessage.setText("הכנס מספרים תקינים");
+            return;
+        }
+
+        // בדיקה שהמינימום קטן מהמקסימום
+        if (min >= max) {
+
+            tvMessage.setText("המינימום חייב להיות קטן מהמקסימום");
+            return;
+        }
+
+        // הגרלת מספר אקראי בתחום שהמשתמש בחר
+        secretnumber = (int) (Math.random() * ((long) max - min + 1)) + min;
+
+        // איפוס המשחק
         counter = 0;
         gameover = false;
 
-        etGuess.setText("");
+        // הצגת הממוצע בין המינימום למקסימום
+        int average = (int) (((long) min + max) / 2);
+
+        etGuess.setText(String.valueOf(average));
 
         tvCounter.setText("מספר ניסיונות: 0");
 
         tvMessage.setText("בהצלחה! נסה לנחש");
         tvMessage.setTextColor(Color.WHITE);
 
+        // נעילת שדות המינימום והמקסימום
+        etMin.setEnabled(false);
+        etMax.setEnabled(false);
+
+        // הפעלת הכפתורים
         btnCheck.setEnabled(true);
         btnMinus10.setEnabled(true);
         btnPlus10.setEnabled(true);
 
+        // הסתרת הגביע
         trophy.setVisibility(View.GONE);
     }
 }
